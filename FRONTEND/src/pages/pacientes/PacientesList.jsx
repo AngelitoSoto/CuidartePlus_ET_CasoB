@@ -79,7 +79,7 @@ export default function PacientesList() {
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
-      buscarPorRut();
+      void buscarPorRut();
     }
   };
 

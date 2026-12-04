@@ -1,13 +1,26 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
+const rateLimit = require("express-rate-limit");
 const { pool } = require("../db");
 const validate = require("../middleware/validate");
 const { loginSchema, registerSchema } = require("../validations/auth");
 const { normalizeRut } = require("../utils/rut");
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "inseguro";
+const JWT_SECRET = process.env.JWT_SECRET;
 
-router.post("/login", validate(loginSchema), async (req, res) => {
+// Limitador de intentos contra ataques de fuerza bruta (OWASP A07)
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 5, // máximo 5 intentos por IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "Demasiados intentos fallidos",
+    glosa: "Has superado el límite de intentos. Intenta nuevamente en 15 minutos.",
+  },
+});
+
+router.post("/login", loginLimiter, validate(loginSchema), async (req, res) => {
   const { nombre_usuario, password } = req.body;
   try {
     const result = await pool.query(

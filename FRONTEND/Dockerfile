@@ -9,11 +9,10 @@ ARG VITE_API_URL=http://localhost:4000
 # Copiar archivos de dependencias
 COPY package*.json ./
 
-# Limpiar completamente e instalar dependencias
-# Esto soluciona problemas con dependencias opcionales de rollup y esbuild
-RUN rm -rf node_modules package-lock.json && \
-    npm install && \
-    npm install @rollup/rollup-linux-x64-gnu --save-optional && \
+# Limpiar completamente e instalar dependencias de forma segura (--ignore-scripts)
+RUN rm -rf node_modules && \
+    npm install --ignore-scripts && \
+    npm install @rollup/rollup-linux-x64-gnu --save-optional --ignore-scripts && \
     npm rebuild esbuild
 
 # Copiar código fuente
@@ -25,7 +24,7 @@ ENV VITE_API_URL=${VITE_API_URL}
 # Reinstalar esbuild después de copiar todo para asegurar compatibilidad
 RUN rm -rf node_modules/.cache && \
     npm rebuild esbuild --force || \
-    (npm uninstall esbuild && npm install esbuild)
+    (npm uninstall esbuild && npm install esbuild --ignore-scripts)
 
 # Construir la aplicación
 RUN npm run build

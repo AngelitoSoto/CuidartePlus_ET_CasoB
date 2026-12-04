@@ -2,6 +2,7 @@ const path = require("path");
 const fs = require("fs");
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const morgan = require("morgan");
 const swaggerUi = require("swagger-ui-express");
 
@@ -18,8 +19,35 @@ const rolesRoutes = require("./routes/roles");
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// Seguridad en cabeceras HTTP y ocultamiento de tecnología (OWASP A05)
+app.disable("x-powered-by");
+app.use(helmet());
+
+// Política CORS restrictiva con lista blanca de orígenes permitidos
+const allowedOrigins = [
+  process.env.FRONTEND_URL || "http://localhost:3334",
+  "http://localhost:3334",
+  "http://localhost:3333",
+  "http://localhost:3000",
+  "http://localhost:5173",
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Origen no permitido por política de seguridad CORS"));
+      }
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+
+app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 
 const uploadsDir = path.join(__dirname, "..", "uploads", "documentos");
@@ -40,8 +68,7 @@ app.get("/openapi.json", (req, res) => {
   res.json(openapi);
 });
 
-app.use("/files/documentos", express.static(uploadsDir));
-
+// Acceso estático directo eliminado por seguridad (descarga controlada vía /documentos/:id)
 app.get("/", (req, res) => {
   res.json({ name: "cuidarteplus", status: "ok" });
 });

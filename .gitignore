@@ -1,2 +1,8 @@
 BACKEND/node_modules
 FRONTEND/node_modules
+.env
+BACKEND/.env
+FRONTEND/.env
+zap_*.html
+zap.yaml
+coverage/

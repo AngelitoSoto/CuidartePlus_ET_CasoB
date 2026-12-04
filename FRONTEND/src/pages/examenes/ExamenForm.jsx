@@ -126,7 +126,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
         notas: data.notas || "",
       });
       // Cargar documentos del examen
-      loadDocumentos();
+      await loadDocumentos();
     } catch (error) {
       console.error("Error al cargar examen:", error);
     }
@@ -162,7 +162,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
       toast.success("Documentos subidos exitosamente");
       setPendingFiles([]);
       if (examenIdToUse) {
-        loadDocumentos();
+        await loadDocumentos();
       }
     } catch {
       toast.error("Error al subir documentos");
@@ -199,7 +199,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
     try {
       await api.delete(`/documentos/${documentoId}`);
       toast.success("Documento eliminado");
-      loadDocumentos();
+      await loadDocumentos();
     } catch {
       // El error ya se maneja en el interceptor
     }
@@ -238,7 +238,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
         },
       });
       toast.success("Documentos subidos exitosamente");
-      loadDocumentos();
+      await loadDocumentos();
     } catch {
       toast.error("Error al subir documentos");
     } finally {
@@ -260,9 +260,9 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
   });
 
   useEffect(() => {
-    loadData();
+    void loadData();
     if (examenId) {
-      loadExamen();
+      void loadExamen();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [examenId]);

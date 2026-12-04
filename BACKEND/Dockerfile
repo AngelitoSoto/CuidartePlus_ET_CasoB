@@ -5,16 +5,18 @@ WORKDIR /app
 # Copiar archivos de dependencias
 COPY package*.json ./
 
-# Instalar dependencias
-RUN npm ci --only=production
+# Instalar dependencias sin ejecutar scripts arbitrarios
+RUN npm ci --only=production --ignore-scripts
 
 # Copiar código de la aplicación
 COPY src/ ./src/
 COPY sql/ ./sql/
 COPY uploads/ ./uploads/
 
-# Crear directorio para uploads si no existe
-RUN mkdir -p uploads/contracts
+# Crear directorio para uploads y asignar propietario no-root
+RUN mkdir -p uploads/contracts uploads/documentos && chown -R node:node /app
+
+USER node
 
 # Exponer puerto
 EXPOSE 3000
