@@ -54,7 +54,7 @@ services:
     container_name: cuidarteplus-frontend-et
     hostname: cuidarteplus-web
     ports:
-      - "${PORT_FRONTEND:-3333}:80"
+      - "${PORT_FRONTEND:-3333}:8080"
     depends_on:
       - cuidarteplus-backend-et
     networks:

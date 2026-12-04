@@ -9,7 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "inseguro";
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 8 * 1024 * 1024, // 8MB máximo para prevenir DoS
+    fileSize: 2 * 1024 * 1024, // 2MB máximo seguro (S5693)
   },
   fileFilter: (req, file, cb) => {
     if (file.mimetype === "application/pdf") {
